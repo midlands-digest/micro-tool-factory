@@ -1,0 +1,28 @@
+name: Build tool
+on:
+  workflow_dispatch:
+    inputs:
+      index:
+        description: "Candidate number from data/candidates.json (the first one is 0)"
+        required: true
+        default: "3"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install anthropic
+      - run: python pipeline/build_tool.py "$INDEX"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          INDEX: ${{ inputs.index }}
+      - run: |
+          git config user.name "factory-bot"
+          git config user.email "factory-bot@users.noreply.github.com"
+          git add tools
+          git commit -m "Build tool" || echo "No changes"
+          git pull --rebase
+          git push
