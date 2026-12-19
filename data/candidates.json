@@ -1,0 +1,113 @@
+[
+  {
+    "problem": "Founders of small apps and SaaS products repeatedly ask where to get a Privacy Policy, Terms of Service or EULA without paying a lawyer for each one.",
+    "audience": "Indie developers, early-stage SaaS and mobile app founders",
+    "tool_idea": "A questionnaire-driven page that fills in a privacy policy and terms template (data collected, analytics, payments, jurisdiction) and outputs copyable text or HTML. It would carry a clear 'not legal advice' notice.",
+    "buildable_as_single_page": true,
+    "demand_1to5": 5,
+    "competition_1to5": 5,
+    "needs_human_review": true,
+    "evidence_urls": [
+      "https://news.ycombinator.com/item?id=4502226",
+      "https://news.ycombinator.com/item?id=24986147",
+      "https://news.ycombinator.com/item?id=13842669",
+      "https://news.ycombinator.com/item?id=24074649",
+      "https://news.ycombinator.com/item?id=16887913"
+    ],
+    "score": 7
+  },
+  {
+    "problem": "Marketers need to build many consistently formatted UTM-tagged links, and doing it by hand or one at a time is error-prone.",
+    "audience": "Marketers, growth teams, newsletter and ad operators",
+    "tool_idea": "A bulk UTM builder. The user pastes a list of URLs, sets source, medium and campaign rules with naming normalization (lowercase, no spaces), and copies or downloads the tagged links as CSV.",
+    "buildable_as_single_page": true,
+    "demand_1to5": 4,
+    "competition_1to5": 4,
+    "needs_human_review": false,
+    "evidence_urls": [
+      "https://news.ycombinator.com/item?id=47361892"
+    ],
+    "score": 6
+  },
+  {
+    "problem": "People repeatedly search for exact syntax for common command-line tasks such as a curl POST, printing the curl HTTP status code, recursive chmod on directories only, and ffmpeg video-to-GIF with good quality.",
+    "audience": "Developers, sysadmins, power users who rarely use these commands",
+    "tool_idea": "A form-based command builder with presets for curl, chmod/find, and ffmpeg GIF conversion. The user fills in fields (URL, method, headers, body, fps, width) and gets a copyable command with a plain-English explanation.",
+    "buildable_as_single_page": true,
+    "demand_1to5": 4,
+    "competition_1to5": 4,
+    "needs_human_review": false,
+    "evidence_urls": [
+      "https://superuser.com/questions/149329/how-do-i-make-a-post-request-using-curl",
+      "https://superuser.com/questions/272265/getting-curl-to-output-http-status-code",
+      "https://superuser.com/questions/91935/how-to-recursively-chmod-all-directories-except-files",
+      "https://superuser.com/questions/556029/how-do-i-convert-a-video-to-gif-using-ffmpeg-with-reasonable-quality"
+    ],
+    "score": 6
+  },
+  {
+    "problem": "People want an easy way to measure the height of a tree or other tall object without special equipment.",
+    "audience": "Homeowners, gardeners, landscapers, students",
+    "tool_idea": "A height calculator with three methods: distance plus angle (trigonometry), shadow comparison, and stick method. The user enters measurements and gets the height with a diagram showing the setup.",
+    "buildable_as_single_page": true,
+    "demand_1to5": 3,
+    "competition_1to5": 2,
+    "needs_human_review": false,
+    "evidence_urls": [
+      "https://diy.stackexchange.com/questions/7100/is-there-an-easy-way-to-measure-the-height-of-a-tree"
+    ],
+    "score": 6
+  },
+  {
+    "problem": "Contact details buried in email signatures have to be copied into an address book by hand.",
+    "audience": "Sales, recruiting and networking professionals, small business owners",
+    "tool_idea": "A paste-in signature parser that extracts name, title, company, phone, email and website. It lets the user correct the fields and exports a vCard or CSV, with all processing done client-side.",
+    "buildable_as_single_page": true,
+    "demand_1to5": 3,
+    "competition_1to5": 2,
+    "needs_human_review": false,
+    "evidence_urls": [
+      "https://news.ycombinator.com/item?id=15606787"
+    ],
+    "score": 6
+  },
+  {
+    "problem": "Users want to verify a downloaded file's checksum but find that Windows has no obvious built-in utility.",
+    "audience": "Non-expert Windows and Mac users, IT helpers, developers distributing binaries",
+    "tool_idea": "A drag-and-drop file hash checker using the Web Crypto API for SHA-256, SHA-1 and SHA-512. The user pastes the expected hash and sees a clear match or mismatch, and the file never leaves the browser.",
+    "buildable_as_single_page": true,
+    "demand_1to5": 3,
+    "competition_1to5": 3,
+    "needs_human_review": false,
+    "evidence_urls": [
+      "https://superuser.com/questions/245775/is-there-a-built-in-checksum-utility-on-windows-7"
+    ],
+    "score": 5
+  },
+  {
+    "problem": "DIYers are confused by US screw sizes (gauge, length, thread count) and how they map to metric and to drill and pilot-hole sizes.",
+    "audience": "DIY homeowners, hobbyists, woodworkers",
+    "tool_idea": "A screw size reference and converter. The user enters a gauge such as #8 and gets the diameter in inches and mm, the clearance and pilot drill bit sizes by material, and the nearest metric equivalent.",
+    "buildable_as_single_page": true,
+    "demand_1to5": 3,
+    "competition_1to5": 3,
+    "needs_human_review": false,
+    "evidence_urls": [
+      "https://diy.stackexchange.com/questions/13824/understanding-us-screw-sizes"
+    ],
+    "score": 5
+  },
+  {
+    "problem": "People want to generate barcodes without uploading data to a server or signing up for a service.",
+    "audience": "Small retailers, inventory and warehouse hobbyists, event organizers, developers",
+    "tool_idea": "A client-side barcode generator supporting Code128, EAN/UPC and QR. It has batch input from a pasted list and PNG/SVG export, and nothing leaves the browser.",
+    "buildable_as_single_page": true,
+    "demand_1to5": 3,
+    "competition_1to5": 4,
+    "needs_human_review": false,
+    "evidence_urls": [
+      "https://news.ycombinator.com/item?id=47107343"
+    ],
+    "score": 4
+  }
+]
