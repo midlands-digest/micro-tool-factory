@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tree Height Calculator</title>
+<meta name="description" content="Measure the height of a tree or tall object using angle, shadow or stick methods. Works offline.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2f7d4f">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#f4f7f2;
+  --surface:#ffffff;
+  --surface2:#eaf1e6;
+  --text:#1c2a20;
+  --muted:#52625a;
+  --border:#c5d3c4;
+  --accent:#2f7d4f;
+  --accent-text:#ffffff;
+  --accent-soft:#d8ecdc;
+  --danger:#b3261e;
+  --danger-bg:#fdecea;
+  --sky1:#d9eefc;
+  --sky2:#f4fbff;
+  --ground:#9bc58a;
+  --trunk:#7a5230;
+  --leaf:#3f9a5a;
+  --line:#1c2a20;
+  --hl:#e0661a;
+  --shadow:rgba(0,0,0,.22);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121a15;
+    --surface:#1b261f;
+    --surface2:#243229;
+    --text:#e8f0ea;
+    --muted:#a6b8ab;
+    --border:#38493d;
+    --accent:#5cc185;
+    --accent-text:#0c1a11;
+    --accent-soft:#25402f;
+    --danger:#ff8a80;
+    --danger-bg:#3a1d1b;
+    --sky1:#16293a;
+    --sky2:#1f3a52;
+    --ground:#2f5a3a;
+    --trunk:#a9744a;
+    --leaf:#4cae6c;
+    --line:#e8f0ea;
+    --hl:#ffa05a;
+    --shadow:rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121a15;
+  --surface:#1b261f;
+  --surface2:#243229;
+  --text:#e8f0ea;
+  --muted:#a6b8ab;
+  --border:#38493d;
+  --accent:#5cc185;
+  --accent-text:#0c1a11;
+  --accent-soft:#25402f;
+  --danger:#ff8a80;
+  --danger-bg:#3a1d1b;
+  --sky1:#16293a;
+  --sky2:#1f3a52;
+  --ground:#2f5a3a;
+  --trunk:#a9744a;
+  --leaf:#4cae6c;
+  --line:#e8f0ea;
+  --hl:#ffa05a;
+  --shadow:rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:8px 0 16px}
+h1{font-size:1.6rem;line-height:1.2;margin:0}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.icon-btn{
+  min-width:48px;min-height:48px;border-radius:50%;
+  border:2px solid var(--border);background:var(--surface);
+  font-size:1.3rem;line-height:1;flex:none;
+}
+.tabs{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  margin-bottom:16px;
+}
+.tab{
+  min-height:56px;padding:8px 6px;border-radius:var(--radius);
+  border:2px solid var(--border);background:var(--surface);
+  font-weight:600;font-size:.95rem;line-height:1.2;
+}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;margin-bottom:16px;
+}
+.card h2{font-size:1.15rem;margin:0 0 4px}
+.card p.desc{margin:0 0 14px;color:var(--muted);font-size:.95rem}
+.field{margin-bottom:14px}
+label,.lbl{display:block;font-weight:600;margin-bottom:4px}
+.hint{display:block;color:var(--muted);font-size:.85rem;margin-top:3px}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+input[type="number"],select{
+  width:100%;min-height:52px;padding:10px 12px;
+  border-radius:12px;border:2px solid var(--border);
+  background:var(--bg);font-size:1.1rem;
+}
+select{flex:none;width:auto;min-width:92px}
+input[aria-invalid="true"]{border-color:var(--danger);background:var(--danger-bg)}
+.err{color:var(--danger);font-size:.88rem;margin-top:4px;min-height:0;font-weight:600}
+.err:empty{display:none}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  min-height:54px;padding:10px 20px;border-radius:var(--radius);
+  border:2px solid var(--accent);background:var(--accent);color:var(--accent-text);
+  font-weight:700;font-size:1.05rem;flex:1 1 160px;
+}
+.btn.secondary{background:transparent;color:var(--text);border-color:var(--border)}
+.result{
+  background:var(--accent-soft);border:2px solid var(--accent);
+  border-radius:var(--radius);padding:16px;text-align:center;margin-bottom:16px;
+}
+.result .big{font-size:2.4rem;font-weight:800;line-height:1.1;margin:2px 0}
+.result .alt{color:var(--muted);font-size:1rem}
+.result .note{font-size:.9rem;color:var(--muted);margin-top:8px}
+.result.empty{background:var(--surface);border:2px dashed var(--border)}
+.result.empty .big{font-size:1.1rem;font-weight:600;color:var(--muted)}
+.diagram{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:8px;margin-bottom:16px;
+}
+.diagram svg{display:block;width:100%;height:auto}
+.diagram figcaption{font-size:.88rem;color:var(--muted);padding:6px 6px 2px}
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend{font-weight:600;margin-bottom:4px;padding:0}
+.seg{display:flex;gap:8px}
+.seg label{
+  flex:1;margin:0;min-height:48px;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--border);border-radius:12px;cursor:pointer;font-weight:600;
+  background:var(--bg);text-align:center;padding:4px 8px;
+}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked + span{color:var(--accent-text)}
+.seg label:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.seg label:has(input:focus-visible){outline:3px solid var(--hl);outline-offset:2px}
+details{margin-top:8px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details ol{margin:4px 0 8px;padding-left:22px}
+details li{margin-bottom:6px}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.panel[hidden]{display:none}
+@media (min-width:560px){
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  h1{font-size:1.9rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Tree Height Calculator</h1>
+      <p class="sub">Measure any tall object with a tape, a stick or just your phone.</p>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark mode" title="Toggle light/dark">🌓</button>
+  </header>
+
+  <div class="card" style="padding:12px">
+    <div class="lbl" style="margin-bottom:6px">Units</div>
+    <div class="seg" role="radiogroup" aria-label="Units">
+      <label><input type="radio" name="units" value="m" checked><span>Metric (m)</span></label>
+      <label><input type="radio" name="units" value="ft"><span>Imperial (ft)</span></label>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Measurement method">
+    <button class="tab" role="tab" id="tab-angle" aria-controls="panel-angle" aria-selected="true" type="button">📐 Distance + Angle</button>
+    <button class="tab" role="tab" id="tab-shadow" aria-controls="panel-shadow" aria-selected="false" type="button">☀️ Shadow</button>
+    <button class="tab" role="tab" id="tab-stick" aria-controls="panel-stick" aria-selected="false" type="button">📏 Stick</button>
+  </div>
+
+  <!-- ANGLE -->
+  <section class="panel" id="panel-angle" role="tabpanel" aria-labelledby="tab-angle">
+    <form class="card" id="form-angle" novalidate>
+      <h2>Distance + angle</h2>
+      <p class="desc">Stand back from the tree, measure how far you are, then measure the angle up to the top. A free clinometer app on a phone works, or tilt your phone along a straight edge.</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="a-dist">Distance to tree base <span class="u-len"></span></label>
+          <input id="a-dist" type="number" inputmode="decimal" step="any" min="0" value="15" aria-describedby="a-dist-h a-dist-e">
+          <span class="hint" id="a-dist-h">Measured on level ground.</span>
+          <div class="err" id="a-dist-e" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="a-ang">Angle up to the top (°)</label>
+          <input id="a-ang" type="number" inputmode="decimal" step="any" min="0" value="45" aria-describedby="a-ang-h a-ang-e">
+          <span class="hint" id="a-ang-h">Between 1° and 89°.</span>
+          <div class="err" id="a-ang-e" role="alert"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="a-eye">Eye height <span class="u-len"></span></label>
+        <input id="a-eye" type="number" inputmode="decimal" step="any" min="0" value="1.6" aria-describedby="a-eye-h a-eye-e">
+        <span class="hint" id="a-eye-h">Height of your eye (or phone) above the ground. Added to the result.</span>
+        <div class="err" id="a-eye-e" role="alert"></div>
+      </div>
+      <div class="btns">
+        <button class="btn" type="submit">Calculate height</button>
+        <button class="btn secondary" type="button" data-reset="angle">Reset</button>
+      </div>
+    </form>
+    <details class="card">
+      <summary>How to do it</summary>
+      <ol>
+        <li>Pick a spot where you can see the top of the tree.</li>
+        <li>Measure the flat distance from your feet to the trunk.</li>
+        <li>Aim along a straight edge at the very top and read the angle.</li>
+        <li>Enter both numbers plus your eye height.</li>
+      </ol>
+      <p class="hint">Formula: height = distance × tan(angle) + eye height.</p>
+    </details>
+  </section>
+
+  <!-- SHADOW -->
+  <section class="panel" id="panel-shadow" role="tabpanel" aria-labelledby="tab-shadow" hidden>
+    <form class="card" id="form-shadow" novalidate>
+      <h2>Shadow comparison</h2>
+      <p class="desc">On a sunny day, measure the shadow of an object of known height and the shadow of the tree at the same time. The ratios match.</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="s-ref">Reference object height <span class="u-len"></span></label>
+          <input id="s-ref" type="number" inputmode="decimal" step="any" min="0" value="1.5" aria-describedby="s-ref-h s-ref-e">
+          <span class="hint" id="s-ref-h">A stake, a person or a fence post.</span>
+          <div class="err" id="s-ref-e" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="s-refs">Reference shadow length <span class="u-len"></span></label>
+          <input id="s-refs" type="number" inputmode="decimal" step="any" min="0" value="2" aria-describedby="s-refs-e">
+          <span class="hint">Measured at the same moment.</span>
+          <div class="err" id="s-refs-e" role="alert"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="s-tree">Tree shadow length <span class="u-len"></span></label>
+        <input id="s-tree" type="number" inputmode="decimal" step="any" min="0" value="12" aria-describedby="s-tree-h s-tree-e">
+        <span class="hint" id="s-tree-h">From the base of the trunk to the tip of the shadow.</span>
+        <div class="err" id="s-tree-e" role="alert"></div>
+      </div>
+      <div class="btns">
+        <button class="btn" type="submit">Calculate height</button>
+        <button class="btn secondary" type="button" data-reset="shadow">Reset</button>
+      </div>
+    </form>
+    <details class="card">
+      <summary>How to do it</summary>
+      <ol>
+        <li>Choose a sunny time when shadows are clearly visible and on level ground.</li>
+        <li>Stand a stick or measured object upright and measure its height and shadow.</li>
+        <li>Right away, measure the tree's shadow from trunk base to tip.</li>
+        <li>Avoid midday when shadows are very short.</li>
+      </ol>
+      <p class="hint">Formula: tree height = reference height × tree shadow ÷ reference shadow.</p>
+    </details>
+  </section>
+
+  <!-- STICK -->
+  <section class="panel" id="panel-stick" role="tabpanel" aria-labelledby="tab-stick" hidden>
+    <form class="card" id="form-stick" novalidate>
+      <h2>Stick method</h2>
+      <p class="desc">Hold a stick upright at arm's length so its length above your fist equals the distance from your eye to your fist (a 90° tilt is not needed). Walk back until the stick exactly covers the tree from base to top.</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="k-dist">Distance to tree base <span class="u-len"></span></label>
+          <input id="k-dist" type="number" inputmode="decimal" step="any" min="0" value="12" aria-describedby="k-dist-h k-dist-e">
+          <span class="hint" id="k-dist-h">Where the stick just matches the tree.</span>
+          <div class="err" id="k-dist-e" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="k-eye">Eye height <span class="u-len"></span></label>
+          <input id="k-eye" type="number" inputmode="decimal" step="any" min="0" value="1.6" aria-describedby="k-eye-h k-eye-e">
+          <span class="hint" id="k-eye-h">Added when your stick is level with your eye.</span>
+          <div class="err" id="k-eye-e" role="alert"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="k-stick">Stick length above fist <span class="u-len"></span></label>
+          <input id="k-stick" type="number" inputmode="decimal" step="any" min="0" value="0.5" aria-describedby="k-stick-h k-stick-e">
+          <span class="hint" id="k-stick-h">Visible part of the stick.</span>
+          <div class="err" id="k-stick-e" role="alert"></div>
+        </div>
+        <div class="field">
+          <label for="k-arm">Eye to fist distance <span class="u-len"></span></label>
+          <input id="k-arm" type="number" inputmode="decimal" step="any" min="0" value="0.5" aria-describedby="k-arm-h k-arm-e">
+          <span class="hint" id="k-arm-h">Arm's length, eye to the stick.</span>
+          <div class="err" id="k-arm-e" role="alert"></div>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="btn" type="submit">Calculate height</button>
+        <button class="btn secondary" type="button" data-reset="stick">Reset</button>
+      </div>
+    </form>
+    <details class="card">
+      <summary>How to do it</summary>
+      <ol>
+        <li>Hold the stick upright at arm's length. Measure how much sticks out above your fist, and how far your fist is from your eye. Equal values give the classic 1:1 method.</li>
+        <li>Walk backward until the top of the stick lines up with the treetop while your fist lines up with the base.</li>
+        <li>Measure the distance from your feet to the trunk.</li>
+        <li>Enter the numbers. The tree's height above your eye is distance × stick ÷ arm.</li>
+      </ol>
+      <p class="hint">Formula: height = distance × (stick ÷ arm length) (+ eye height only if you aligned the stick with the tree top from eye level instead of the base).</p>
+    </details>
+  </section>
+
+  <div class="result empty" id="result" role="status" aria-live="polite">
+    <div class="lbl" style="margin:0">Estimated height</div>
+    <div class="big" id="res-main">Enter measurements and tap Calculate</div>
+    <div class="alt" id="res-alt"></div>
+    <div class="note" id="res-note"></div>
+  </div>
+
+  <figure class="diagram">
+    <svg id="diagram" viewBox="0 0 400 240" role="img" aria-labelledby="dg-title"></svg>
+    <figcaption id="dg-title">Diagram of the setup.</figcaption>
+  </figure>
+
+  <footer>Works offline. Estimates are only as accurate as your measurements, so repeat them and average.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var FT = 3.28084;
+  var state = {method:"angle", units:"m", height:null};
+  var $ = function(id){return document.getElementById(id);};
+
+  /* ---------- Theme ---------- */
+  var root = document.documentElement;
+  try{
+    var savedTheme = localStorage.getItem("thc-theme");
+    if(savedTheme) root.setAttribute("data-theme", savedTheme);
+  }catch(e){}
+  $("themeBtn").addEventListener("click", function(){
+    var cur = root.getAttribute("data-theme");
+    if(!cur){
+      cur = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try{localStorage.setItem("thc-theme", next);}catch(e){}
+  });
+
+  /* ---------- Units ---------- */
+  var defaults = {
+    m:  {"a-dist":15,"a-ang":45,"a-eye":1.6,"s-ref":1.5,"s-refs":2,"s-tree":12,"k-dist":12,"k-eye":1.6,"k-stick":0.5,"k-arm":0.5},
+    ft: {"a-dist":50,"a-ang":45,"a-eye":5,"s-ref":5,"s-refs":6,"s-tree":40,"k-dist":40,"k-eye":5,"k-stick":1.5,"k-arm":1.5}
+  };
+  var groups = {
+    angle:["a-dist","a-ang","a-eye"],
+    shadow:["s-ref","s-refs","s-tree"],
+    stick:["k-dist","k-eye","k-stick","k-arm"]
+  };
+  function unitLabel(){ return state.units === "m" ? "(m)" : "(ft)"; }
+  function updateUnitLabels(){
+    var els = document.querySelectorAll(".u-len");
+    for(var i=0;i<els.length;i++) els[i].textContent = unitLabel();
+  }
+  function setDefaults(group){
+    var ids = groups[group];
+    for(var i=0;i<ids.length;i++) $(ids[i]).value = defaults[state.units][ids[i]];
+  }
+  function clearErrors(group){
+    var ids = groups[group];
+    for(var i=0;i<ids.length;i++){
+      $(ids[i]).removeAttribute("aria-invalid");
+      $(ids[i]+"-e").textContent = "";
+    }
+  }
+  var unitRadios = document.querySelectorAll('input[name="units"]');
+  for(var u=0; u<unitRadios.length; u++){
+    unitRadios[u].addEventListener("change", function(e){
+      if(!e.target.checked) return;
+      var from = state.units, to = e.target.value;
+      if(from === to) return;
+      state.units = to;
+      // convert length fields (not angle) when switching, keeping user's numbers equivalent
+      var k = to === "ft" ? FT : 1/FT;
+      var lenIds = ["a-dist","a-eye","s-ref","s-refs","s-tree","k-dist","k-eye","k-stick","k-arm"];
+      for(var i=0;i<lenIds.length;i++){
+        var el = $(lenIds[i]);
+        var v = parseFloat(el.value);
+        if(isFinite(v)) el.value = round(v*k, 2);
+      }
+      updateUnitLabels();
+      for(var g in groups) clearErrors(g);
+      resetResult();
+      drawDiagram();
+    });
+  }
+
+  /* ---------- Helpers ---------- */
+  function round(v, d){
+    var p = Math.pow(10, d);
+    return Math.round(v*p)/p;
+  }
+  function fmt(v){
+    return (Math.round(v*10)/10).toFixed(1);
+  }
+  function toM(v){ return state.units === "m" ? v : v/FT; }
+  function toFt(v){ return state.units === "ft" ? v : v*FT; }
+  function readNum(id, opts){
+    var el = $(id), errEl = $(id+"-e");
+    var raw = el.value.trim();
+    var msg = "";
+    var v = parseFloat(raw);
+    if(raw === "" || !isFinite(v)) msg = "Enter a number.";
+    else if(opts.min !== undefined && (opts.minExclusive ? v <= opts.min : v < opts.min))
+      msg = opts.minMsg || ("Must be " + (opts.minExclusive ? "greater than " : "at least ") + opts.min + ".");
+    else if(opts.max !== undefined && v > opts.max)
+      msg = opts.maxMsg || ("Must be " + opts.max + " or less.");
+    if(msg){
+      el.setAttribute("aria-invalid","true");
+      errEl.textContent = msg;
+      return null;
+    }
+    el.removeAttribute("aria-invalid");
+    errEl.textContent = "";
+    return v;
+  }
+  function firstInvalid(group){
+    var ids = groups[group];
+    for(var i=0;i<ids.length;i++) if($(ids[i]).getAttribute("aria-invalid")==="true") return $(ids[i]);
+    return null;
+  }
+  var maxLen = 100000;
+
+  /* ---------- Result ---------- */
+  function resetResult(){
+    state.height = null;
+    var r = $("result");
+    r.className = "result empty";
+    $("res-main").textContent = "Enter measurements and tap Calculate";
+    $("res-alt").textContent = "";
+    $("res-note").textContent = "";
+  }
+  function showResult(h, note){
+    state.height = h;
+    var r = $("result");
+    r.className = "result";
+    var main, alt;
+    if(state.units === "m"){
+      main = fmt(h) + " m";
+      alt = "≈ " + fmt(h*FT) + " ft";
+    } else {
+      main = fmt(h) + " ft";
+      alt = "≈ " + fmt(h/FT) + " m";
+    }
+    $("res-main").textContent = main;
+    $("res-alt").textContent = alt;
+    $("res-note").textContent = note || "";
+    drawDiagram();
+  }
+
+  /* ---------- Calculations ---------- */
+  function calcAngle(e){
+    e.preventDefault();
+    var d = readNum("a-dist",{min:0,minExclusive:true,max:maxLen,minMsg:"Distance must be greater than 0."});
+    var a = readNum("a-ang",{min:1,max:89,minMsg:"Angle must be at least 1°.",maxMsg:"Angle must be 89° or less."});
+    var eye = readNum("a-eye",{min:0,max:maxLen,minMsg:"Eye height cannot be negative."});
+    var bad = firstInvalid("angle");
+    if(bad){ resetResult(); bad.focus(); return; }
+    var h = d*Math.tan(a*Math.PI/180) + eye;
+    var note = "Rise above eye level: " + fmt(d*Math.tan(a*Math.PI/180)) + " " + state.units + " + eye height " + fmt(eye) + " " + state.units + ".";
+    if(a < 15) note += " Tip: very low angles are less accurate. Step closer.";
+    if(a > 70) note += " Tip: very steep angles are less accurate. Step back.";
+    showResult(h, note);
+  }
+  function calcShadow(e){
+    e.preventDefault();
+    var ref = readNum("s-ref",{min:0,minExclusive:true,max:maxLen,minMsg:"Height must be greater than 0."});
+    var rs = readNum("s-refs",{min:0,minExclusive:true,max:maxLen,minMsg:"Shadow must be greater than 0."});
+    var ts = readNum("s-tree",{min:0,minExclusive:true,max:maxLen,minMsg:"Shadow must be greater than 0."});
+    var bad = firstInvalid("shadow");
+    if(bad){ resetResult(); bad.focus(); return; }
+    var h = ref*ts/rs;
+    var sun = Math.atan(ref/rs)*180/Math.PI;
+    var note = "Sun is about " + fmt(sun) + "° above the horizon.";
+    if(sun < 15) note += " Shadows this long are stretched, so measure carefully.";
+    if(sun > 75) note += " Shadows this short are hard to measure. Try earlier or later in the day.";
+    showResult(h, note);
+  }
+  function calcStick(e){
+    e.preventDefault();
+    var d = readNum("k-dist",{min:0,minExclusive:true,max:maxLen,minMsg:"Distance must be greater than 0."});
+    var eye = readNum("k-eye",{min:0,max:maxLen,minMsg:"Eye height cannot be negative."});
+    var s = readNum("k-stick",{min:0,minExclusive:true,max:maxLen,minMsg:"Stick length must be greater than 0."});
+    var arm = readNum("k-arm",{min:0,minExclusive:true,max:maxLen,minMsg:"Arm distance must be greater than 0."});
+    var bad = firstInvalid("stick");
+    if(bad){ resetResult(); bad.focus(); return; }
+    if(s > arm*5){
+      $("k-stick").setAttribute("aria-invalid","true");
+      $("k-stick-e").textContent = "Stick looks too long compared with your arm distance.";
+      resetResult(); $("k-stick").focus(); return;
+    }
+    // Stick aligned from base of tree (eye level line) to top: tree above eye = d * s/arm. Total = that + eye height.
+    var h = d*s/arm + eye;
+    var note = "Tree above eye level: " + fmt(d*s/arm) + " " + state.units + " + eye height " + fmt(eye) + " " + state.units + ".";
+    showResult(h, note);
+  }
+  $("form-angle").addEventListener("submit", calcAngle);
+  $("form-shadow").addEventListener("submit", calcShadow);
+  $("form-stick").addEventListener("submit", calcStick);
+
+  var resetBtns = document.querySelectorAll("[data-reset]");
+  for(var rb=0; rb<resetBtns.length; rb++){
+    resetBtns[rb].addEventListener("click", function(e){
+      var g = e.currentTarget.getAttribute("data-reset");
+      setDefaults(g);
+      clearErrors(g);
+      resetResult();
+      drawDiagram();
+    });
+  }
+
+  // clear individual error when user edits
+  var allInputs = document.querySelectorAll('input[type="number"]');
+  for(var ai=0; ai<allInputs.length; ai++){
+    allInputs[ai].addEventListener("input", function(e){
+      var el = e.target;
+      el.removeAttribute("aria-invalid");
+      var er = $(el.id+"-e"); if(er) er.textContent = "";
+      if(state.height !== null){ resetResult(); }
+      drawDiagram();
+    });
+  }
+
+  /* ---------- Tabs ---------- */
+  var tabs = document.querySelectorAll(".tab");
+  function selectTab(method, focus){
+    state.method = method;
+    for(var i=0;i<tabs.length;i++){
+      var t = tabs[i], m = t.id.replace("tab-","");
+      var on = m === method;
+      t.setAttribute("aria-selected", on ? "true":"false");
+      t.setAttribute("tabindex", on ? "0":"-1");
+      $("panel-"+m).hidden = !on;
+      if(on && focus) t.focus();
+    }
+    resetResult();
+    drawDiagram();
+  }
+  for(var ti=0; ti<tabs.length; ti++){
+    tabs[ti].addEventListener("click", function(e){ selectTab(e.currentTarget.id.replace("tab-",""), false); });
+    tabs[ti].addEventListener("keydown", function(e){
+      var order = ["angle","shadow","stick"];
+      var idx = order.indexOf(state.method);
+      if(e.key === "ArrowRight"){ e.preventDefault(); selectTab(order[(idx+1)%3], true); }
+      else if(e.key === "ArrowLeft"){ e.preventDefault(); selectTab(order[(idx+2)%3], true); }
+    });
+  }
+
+  /* ---------- Diagram ---------- */
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs, text){
+    var n = document.createElementNS(NS, name);
+    for(var k in attrs) n.setAttribute(k, attrs[k]);
+    if(text !== undefined) n.textContent = text;
+    return n;
+  }
+  function numOr(id, fallback){
+    var v = parseFloat($(id).value);
+    return isFinite(v) && v > 0 ? v : fallback;
+  }
+  function label(svg, x, y, txt, anchor, color){
+    svg.appendChild(el("text",{x:x,y:y,"text-anchor":anchor||"middle","font-size":"13","font-weight":"700",fill:color||"var(--line)","font-family":"system-ui,sans-serif"},txt));
+  }
+  function tree(svg, x, groundY, h, w){
+    svg.appendChild(el("rect",{x:x-w*0.07,y:groundY-h*0.45,width:w*0.14,height:h*0.45,fill:"var(--trunk)"}));
+    svg.appendChild(el("ellipse",{cx:x,cy:groundY-h*0.65,rx:w*0.5,ry:h*0.38,fill:"var(--leaf)"}));
+  }
+  function person(svg, x, groundY, eyeH){
+    // simple stick person; head center at eye height
+    svg.appendChild(el("line",{x1:x,y1:groundY,x2:x,y2:groundY-eyeH+7,stroke:"var(--line)","stroke-width":3,"stroke-linecap":"round"}));
+    svg.appendChild(el("circle",{cx:x,cy:groundY-eyeH,r:7,fill:"var(--surface)",stroke:"var(--line)","stroke-width":2.5}));
+  }
+  function dimLine(svg, x1,y1,x2,y2,color){
+    svg.appendChild(el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:color,"stroke-width":2.5,"stroke-dasharray":"6 4"}));
+  }
+  function drawDiagram(){
+    var svg = $("diagram");
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var u = state.units;
+    var defs = el("defs",{});
+    var grad = el("linearGradient",{id:"skyg",x1:"0",y1:"0",x2:"0",y2:"1"});
+    grad.appendChild(el("stop",{offset:"0","stop-color":"var(--sky1)"}));
+    grad.appendChild(el("stop",{offset:"1","stop-color":"var(--sky2)"}));
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+    svg.appendChild(el("rect",{x:0,y:0,width:400,height:240,fill:"url(#skyg)",rx:8}));
+    var G = 195;
+    svg.appendChild(el("rect",{x:0,y:G,width:400,height:45,fill:"var(--ground)"}));
+    svg.appendChild(el("line",{x1:0,y1:G,x2:400,y2:G,stroke:"var(--line)","stroke-width":1.5,opacity:.5}));
+    var hasH = state.height !== null;
+    var hTxt = hasH ? ("H = " + fmt(state.height) + " " + u) : "H = ?";
+
+    if(state.method === "angle"){
+      var d = numOr("a-dist", 15), ang = numOr("a-ang", 45), eye = numOr("a-eye", 1.6);
+      if(ang > 89) ang = 89;
+      // fixed layout: person at x=60, tree at x=300
+      var px = 60, tx = 310, eyeY = G - 38;
+      var treeTop = 40;
+      tree(svg, tx, G, G-treeTop, 90);
+      person(svg, px, G, 38);
+      // sight line, angle drawn from eye to top
+      var topY = treeTop + 4;
+      svg.appendChild(el("line",{x1:px,y1:eyeY,x2:tx,y2:topY,stroke:"var(--hl)","stroke-width":2.5}));
+      svg.appendChild(el("line",{x1:px,y1:eyeY,x2:tx,y2:eyeY,stroke:"var(--line)","stroke-width":1.5,"stroke-dasharray":"4 4"}));
+      svg.appendChild(el("line",{x1:tx,y1:eyeY,x2:tx,y2:topY,stroke:"var(--hl)","stroke-width":2,"stroke-dasharray":"2 3"}));
+      // angle arc
+      var r = 42, aRad = Math.atan2(eyeY-topY, tx-px);
+      var ex = px + r*Math.cos(aRad), ey = eyeY - r*Math.sin(aRad);
+      svg.appendChild(el("path",{d:"M "+(px+r)+" "+eyeY+" A "+r+" "+r+" 0 0 0 "+ex+" "+ey,fill:"none",stroke:"var(--hl)","stroke-width":2.5}));
+      label(svg, px+r+8, eyeY-6, fmt(ang)+"°", "start", "var(--hl)");
+      // distance dimension
+      dimLine(svg, px, G+16, tx, G+16, "var(--line)");
+      label(svg, (px+tx)/2, G+34, "distance = " + fmt(d) + " " + u, "middle");
+      label(svg, tx+10, G-(G-treeTop)/2, hTxt, "start", "var(--hl)");
+      label(svg, px+8, G-38-12, "eye " + fmt(eye) + " " + u, "start");
+    }
+    else if(state.method === "shadow"){
+      var ref = numOr("s-ref", 1.5), rs = numOr("s-refs", 2), ts = numOr("s-tree", 12);
+      // keep tree & stake shapes fixed, scale shadows relative to ratio
+      var tx2 = 105, treeH = 140, stakeX = 310, stakeH = 40;
+      tree(svg, tx2, G, treeH, 80);
+      // sun
+      svg.appendChild(el("circle",{cx:365,cy:35,r:16,fill:"#ffc933"}));
+      for(var i=0;i<8;i++){
+        var an = i*Math.PI/4;
+        svg.appendChild(el("line",{x1:365+22*Math.cos(an),y1:35+22*Math.sin(an),x2:365+29*Math.cos(an),y2:35+29*Math.sin(an),stroke:"#ffc933","stroke-width":3,"stroke-linecap":"round"}));
+      }
+      // stake
+      svg.appendChild(el("rect",{x:stakeX-3,y:G-stakeH,width:6,height:stakeH,fill:"var(--hl)",rx:2}));
+      // stake shadow to the left (sun on right). Lengths ∝ values but clamp
+      var scale = stakeH/ref; // px per unit
+      var rsPx = Math.max(10, Math.min(130, rs*scale));
+      var tsPx = Math.max(10, Math.min(180, rsPx * (ts/rs)));
+      svg.appendChild(el("line",{x1:stakeX,y1:G+6,x2:stakeX-rsPx,y2:G+6,stroke:"var(--shadow)","stroke-width":7,"stroke-linecap":"round"}));
+      // tree shadow to the left of tree base
+      svg.appendChild(el("line",{x1:tx2,y1:G+6,x2:Math.max(8,tx2-tsPx),y2:G+6,stroke:"var(--shadow)","stroke-width":7,"stroke-linecap":"round"}));
+      // sun rays
+      svg.appendChild(el("line",{x1:350,y1:48,x2:stakeX,y2:G-stakeH,stroke:"#ffc933","stroke-width":2,"stroke-dasharray":"5 4"}));
+      svg.appendChild(el("line",{x1:350,y1:48,x2:tx2+34,y2:G-treeH*0.9,stroke:"#ffc933","stroke-width":2,"stroke-dasharray":"5 4",opacity:.6}));
+      label(svg, tx2, 22, hTxt, "middle", "var(--hl)");
+      label(svg, stakeX+2, G-stakeH-8, fmt(ref)+" "+u, "middle", "var(--hl)");
+      label(svg, stakeX-rsPx/2, G+32, fmt(rs)+" "+u, "middle");
+      label(svg, Math.max(40, tx2-tsPx/2), G+32, fmt(ts)+" "+u, "middle");
+    }
+    else {
+      var kd = numOr("k-dist", 12), keye = numOr("k-eye", 1.6), ks = numOr("k-stick", 0.5), ka = numOr("k-arm", 0.5);
+      var px2 = 55, tx3 = 315, eyeY2 = G - 38;
+      var tTop = 40;
+      tree(svg, tx3, G, G-tTop, 90);
+      person(svg, px2, G, 38);
+      // arm & stick
+      var armX = px2 + 34;
+      svg.appendChild(el("line",{x1:px2,y1:eyeY2+6,x2:armX,y2:eyeY2+6,stroke:"var(--line)","stroke-width":3,"stroke-linecap":"round"}));
+      svg.appendChild(el("line",{x1:armX,y1:eyeY2+6,x2:armX,y2:eyeY2-28,stroke:"var(--hl)","stroke-width":5,"stroke-linecap":"round"}));
+      // sight lines
+      svg.appendChild(el("line",{x1:px2,y1:eyeY2,x2:tx3,y2:eyeY2,stroke:"var(--line)","stroke-width":1.5,"stroke-dasharray":"4 4"}));
+      svg.appendChild(el("line",{x1:px2,y1:eyeY2,x2:tx3,y2:tTop+4,stroke:"var(--hl)","stroke-width":2.2}));
+      svg.appendChild(el("line",{x1:tx3,y1:eyeY2,x2:tx3,y2:tTop+4,stroke:"var(--hl)","stroke-width":2,"stroke-dasharray":"2 3"}));
+      dimLine(svg, px2, G+16, tx3, G+16, "var(--line)");
+      label(svg, (px2+tx3)/2, G+34, "distance = " + fmt(kd) + " " + u, "middle");
+      label(svg, armX+8, eyeY2-14, "stick " + fmt(ks) + " " + u, "start", "var(--hl)");
+      label(svg, (px2+armX)/2, eyeY2+24, "arm " + fmt(ka) + " " + u, "middle");
+      label(svg, tx3+10, G-(G-tTop)/2, hTxt, "start", "var(--hl)");
+    }
+    var cap = {
+      angle:"Stand a measured distance away and measure the angle from your eye up to the treetop.",
+      shadow:"Compare the tree's shadow with the shadow of an object of known height at the same time.",
+      stick:"Hold a stick at arm's length and walk back until it exactly covers the tree."
+    }[state.method];
+    $("dg-title").textContent = cap;
+    svg.setAttribute("aria-label", cap);
+  }
+
+  /* ---------- Init ---------- */
+  updateUnitLabels();
+  selectTab("angle", false);
+  for(var gk in groups) setDefaults(gk);
+  drawDiagram();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
