@@ -33,7 +33,7 @@ def main():
     manifest = (ROOT / "template" / "manifest.webmanifest").read_text().replace("TOOL_NAME", name)
     (out / "manifest.webmanifest").write_text(manifest)
     shutil.copy(ROOT / "template" / "sw.js", out / "sw.js")
-    shutil.copytree(ROOT / "template" / "icons", out / "icons", dirs_exist_ok=True)
+    (out / "icons").mkdir(exist_ok=True); [shutil.copy(next(q for q in (ROOT / "template" / "icons" / n, ROOT / n) if q.exists()), out / "icons") for n in ("icon-192.png", "icon-512.png")]
     print(f"built tools/{slug}/  <- open index.html, test it by hand, then deploy")
 
 if __name__ == "__main__":
