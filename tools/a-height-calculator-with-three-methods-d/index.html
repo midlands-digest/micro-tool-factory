@@ -296,7 +296,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:24px}
         <div class="field">
           <label for="k-eye">Eye height <span class="u-len"></span></label>
           <input id="k-eye" type="number" inputmode="decimal" step="any" min="0" value="1.6" aria-describedby="k-eye-h k-eye-e">
-          <span class="hint" id="k-eye-h">Added when your stick is level with your eye.</span>
+          <span class="hint" id="k-eye-h">Height of your eyes above the ground. Added to the result.</span>
           <div class="err" id="k-eye-e" role="alert"></div>
         </div>
       </div>
@@ -322,12 +322,12 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:24px}
     <details class="card">
       <summary>How to do it</summary>
       <ol>
-        <li>Hold the stick upright at arm's length. Measure how much sticks out above your fist, and how far your fist is from your eye. Equal values give the classic 1:1 method.</li>
-        <li>Walk backward until the top of the stick lines up with the treetop while your fist lines up with the base.</li>
+        <li>Hold the stick upright at arm's length. Measure how much sticks out above your fist, and how far your fist is from your eye. Equal values give the classic 1:1 method.<li>Stretch your arm straight out with your fist at eye level and the stick pointing up. Measure how much sticks up above your fist, and how far your fist is from your eye.</li>
+        <li>Move back and forth until the top of the stick lines up with the treetop.</li>
         <li>Measure the distance from your feet to the trunk.</li>
-        <li>Enter the numbers. The tree's height above your eye is distance × stick ÷ arm.</li>
+        <li>Enter the numbers. The tool adds your eye height to the result.</li>
       </ol>
-      <p class="hint">Formula: height = distance × (stick ÷ arm length) (+ eye height only if you aligned the stick with the tree top from eye level instead of the base).</p>
+      <p class="hint">Formula: height = distance × (stick ÷ eye-to-fist distance) + eye height.</p>
     </details>
   </section>
 
