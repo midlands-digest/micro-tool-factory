@@ -31,7 +31,7 @@ def main():
     msg = client.messages.create(
         model=MODEL,
         max_tokens=16000,
-        thinking={"type": "disabled"},
+        thinking={"type": "between_tools"},
         messages=[{"role": "user", "content": PROMPT % {**c, "extra": extra}}],
     )
     text = "".join(b.text for b in msg.content if b.type == "text").strip()
