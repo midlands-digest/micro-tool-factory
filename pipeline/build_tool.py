@@ -23,13 +23,14 @@ def main():
     idx = int(sys.argv[1])
     c = json.loads((ROOT / "data" / "candidates.json").read_text())[idx]
     extra = "This topic can affect health, money, legal or safety decisions: add a visible plain-language notice that results are estimates, not professional advice." if c.get("needs_human_review") else ""
-    msg = client.messages.create(model=MODEL, max_tokens=16000, messages=[{"role": "user", "content": PROMPT % {**c, "extra": extra}}])
+    msg = client.messages.create(model=MODEL, max_tokens=16000, thinking={"type": "disabled"}, messages=[{"role": "user", "content": PROMPT % {**c, "extra": extra}}])
     html = "".join(b.text for b in msg.content if b.type == "text").strip().removeprefix("```html").removesuffix("```").strip()
+            if "<html" not in html.lower(): sys.exit("Model returned no HTML (stop_reason=%s). Nothing was built." % msg.stop_reason)
     slug = re.sub(r"[^a-z0-9]+", "-", c["tool_idea"].lower())[:40].strip("-")
     out = ROOT / "tools" / slug
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html)
-    name = c["tool_idea"][:40]
+    name = (re.search(r"<title>(.*?)</title>", html, re.S) or [None, c["tool_idea"][:40]])[1].strip().replace('"', "")[:40]
     manifest = (ROOT / "template" / "manifest.webmanifest").read_text().replace("TOOL_NAME", name)
     (out / "manifest.webmanifest").write_text(manifest)
     shutil.copy(ROOT / "template" / "sw.js", out / "sw.js")
